@@ -38,7 +38,6 @@ import java.util.function.Supplier;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.jface.viewers.Viewer;
-import org.eclipse.swt.widgets.Widget;
 
 /**
  * This is a helper class that will do some for of (potentially expensive or slow) work in a Job And
@@ -52,10 +51,7 @@ public class BackgroundViewerLoaderJob {
 				return Status.CANCEL_STATUS;
 			}
 			Object data = fetcher.get();
-			Widget widget = target.getControl();
-			if (!widget.isDisposed()) {
-				widget.getDisplay().asyncExec(() -> target.setInput(data));
-			}
+			DisplayToolkit.safeAsyncExec(target.getControl(), () -> target.setInput(data));
 			return Status.OK_STATUS;
 
 		}).schedule();

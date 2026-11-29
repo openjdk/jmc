@@ -86,16 +86,15 @@ public class DeferredLabelProvider<K, V> {
 
 	public V getLabelAttribute(K element) {
 		if (!cache.containsKey(element)) {
-			Job.createSystem("Loading label attribute for " + element, monitor -> { //$NON-NLS-1$ This is technical and not displayed
+			Job.createSystem("Loading label attribute for " + element, monitor -> { //$NON-NLS-1$ This is technical and
+																					// not displayed
 				if (monitor.isCanceled()) {
 					return Status.CANCEL_STATUS;
 				}
 				V value = retriever.apply(element);
 				cache.put(element, value);
 				// trigger refresh of view for that element
-				if (!this.viewer.getControl().isDisposed()) {
-					this.viewer.getControl().getDisplay().asyncExec(() -> this.viewer.update(element, null));
-				}
+				DisplayToolkit.safeAsyncExec(this.viewer.getControl(), () -> this.viewer.update(element, null));
 				return Status.OK_STATUS;
 			}).schedule();
 		}
