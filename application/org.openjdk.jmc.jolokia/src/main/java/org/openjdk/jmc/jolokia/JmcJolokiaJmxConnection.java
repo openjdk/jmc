@@ -35,10 +35,10 @@ package org.openjdk.jmc.jolokia;
 
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.management.AttributeNotFoundException;
 import javax.management.Descriptor;
@@ -78,7 +78,7 @@ public class JmcJolokiaJmxConnection extends ConnectionDecorator {
 	private static final String ARGUMENT_TYPE = PREFIX + "arg.type"; //$NON-NLS-1$
 	private static final String ARGUMENT_OPTION = PREFIX + "arg.isOption"; //$NON-NLS-1$
 	private static final String ARGUMENT_MULITPLE = PREFIX + "arg.isMultiple"; //$NON-NLS-1$
-	private Map<ObjectName, MBeanInfo> mbeanInfoCache = new HashMap<>();
+	private Map<ObjectName, MBeanInfo> mbeanInfoCache = new ConcurrentHashMap<>();
 
 	public JmcJolokiaJmxConnection(MBeanServerConnection delegate) {
 		super(delegate);
