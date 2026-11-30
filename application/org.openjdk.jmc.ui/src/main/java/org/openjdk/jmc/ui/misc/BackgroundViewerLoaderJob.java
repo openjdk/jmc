@@ -45,13 +45,20 @@ import org.eclipse.jface.viewers.Viewer;
  */
 public class BackgroundViewerLoaderJob {
 
-	public static void updateInTheBackground(String name, Viewer target, Supplier<?> fetcher) {
+	public static void updateInTheBackground(
+		String name, Viewer target, Supplier<?> fetcher, Runnable ... postLoadActions) {
 		Job.createSystem("Loading data for " + name, monitor -> { // $NON-NLS-1$ This is technical and not displayed
 			if (monitor.isCanceled()) {
 				return Status.CANCEL_STATUS;
 			}
 			Object data = fetcher.get();
-			DisplayToolkit.safeAsyncExec(target.getControl(), () -> target.setInput(data));
+			DisplayToolkit.safeAsyncExec(target.getControl(), () -> {
+				target.setInput(data);
+				// Perform any if any actions after
+				for (Runnable action : postLoadActions) {
+					action.run();
+				}
+			});
 			return Status.OK_STATUS;
 
 		}).schedule();
