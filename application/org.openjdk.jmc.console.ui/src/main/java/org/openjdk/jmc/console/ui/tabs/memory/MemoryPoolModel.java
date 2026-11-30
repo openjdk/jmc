@@ -145,7 +145,7 @@ public class MemoryPoolModel extends Observable {
 		try {
 			for (ObjectName o : mbeanHelperService.getMBeanNames()) {
 				if (o.getDomain().equals("java.lang")) { //$NON-NLS-1$
-					if (o.getKeyProperty("type").equals("MemoryPool")) { //$NON-NLS-1$ //$NON-NLS-2$
+					if ("MemoryPool".equals(o.getKeyProperty("type"))) { //$NON-NLS-1$ //$NON-NLS-2$
 						poolNames.add(o);
 					}
 				}
