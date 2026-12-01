@@ -168,6 +168,9 @@ public final class MBeanMRIMetadataDB implements IMRIService, IMBeanServerChange
 
 	private MBeanInfo lookupMBeanInfo(ObjectName mbean) {
 		try {
+			if (!mbeanService.getMBeanNames().contains(mbean)) {
+				return null;
+			}
 			return mbeanService.getMBeanInfo(mbean);
 		} catch (InstanceNotFoundException e) {
 			LOGGER.log(Level.INFO, "MBean " + mbean + " does not exist on the server"); //$NON-NLS-1$ //$NON-NLS-2$
