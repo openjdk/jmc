@@ -119,7 +119,8 @@ public class ActionChooser {
 		}
 
 		private boolean isSupported(Object action) {
-			return action instanceof ITriggerAction && Boolean.TRUE.equals(m_supportedActionsCache.get(action));
+			return action instanceof ITriggerAction
+					&& Boolean.TRUE.equals(m_supportedActionsCache.get(((ITriggerAction) action).getName()));
 		}
 
 		@Override
