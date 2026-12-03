@@ -76,7 +76,8 @@ public class MemoryPoolTableSectionPart extends MCSectionPart implements IPersis
 		table.setLayoutData(MCLayoutFactory.createFormPageLayoutData());
 		TableViewer viewer = new TableViewer(table);
 		viewer.setContentProvider(TreeStructureContentProvider.INSTANCE);
-		BackgroundViewerLoaderJob.updateInTheBackground("Memory Pools", viewer, () -> poolModel.getAllPools()); // $NON-NLS-1$ technical and not displayed
+		BackgroundViewerLoaderJob.loadInTheBackground(monitor -> poolModel.getAllPools(),
+				model -> viewer.setInput(model), "Memory Pools");//$NON-NLS-1$ technical and not displayed
 		ColumnViewerToolTipSupport.enableFor(viewer);
 
 		IColumn nameColumn = new ColumnBuilder(Messages.POOL_NAME_NAME_TEXT, "name", MemoryPoolInformation::getPoolName) //$NON-NLS-1$

@@ -35,9 +35,12 @@ package org.openjdk.jmc.console.ui.notification.widget;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jface.preference.JFacePreferences;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.jface.viewers.IColorProvider;
@@ -59,6 +62,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Table;
 import org.openjdk.jmc.console.ui.notification.NotificationPlugin;
 import org.openjdk.jmc.console.ui.notification.uicomponents.FieldRenderer;
+import org.openjdk.jmc.rjmx.RJMXPlugin;
 import org.openjdk.jmc.rjmx.common.IConnectionHandle;
 import org.openjdk.jmc.rjmx.triggers.ITriggerAction;
 import org.openjdk.jmc.rjmx.triggers.TriggerRule;
@@ -68,7 +72,7 @@ import org.openjdk.jmc.rjmx.triggers.internal.INotificationFactory;
 import org.openjdk.jmc.rjmx.triggers.internal.NotificationRegistry;
 import org.openjdk.jmc.rjmx.triggers.internal.RegistryEntry;
 import org.openjdk.jmc.ui.misc.AbstractStructuredContentProvider;
-import org.openjdk.jmc.ui.misc.DeferredLabelProvider;
+import org.openjdk.jmc.ui.misc.BackgroundViewerLoaderJob;
 import org.openjdk.jmc.ui.misc.IRefreshable;
 import org.openjdk.jmc.ui.uibuilder.IUIBuilder;
 
@@ -90,19 +94,10 @@ public class ActionChooser {
 	}
 
 	public class ActionLabelProvider extends LabelProvider implements IColorProvider {
-		final private IConnectionHandle m_connectionHandle;
-		final private DeferredLabelProvider<ITriggerAction, Boolean> m_supportedCache;
-
-		public ActionLabelProvider(IConnectionHandle connectionHandle, TableViewer m_viewer) {
-			m_connectionHandle = connectionHandle;
-			m_supportedCache = new DeferredLabelProvider<>(m_viewer,
-					action -> action.supportsAction(m_connectionHandle));
-		}
 
 		@Override
 		public Image getImage(Object element) {
-			return m_showIcons ? NotificationPlugin.getDefault().getImage(element, isSupportedByConnection(element))
-					: null;
+			return m_showIcons ? NotificationPlugin.getDefault().getImage(element, isSupported(element)) : null;
 		}
 
 		@Override
@@ -116,16 +111,15 @@ public class ActionChooser {
 
 		@Override
 		public Color getForeground(Object element) {
-			if (isSupportedByConnection(element)) {
+			if (isSupported(element)) {
 				return null;
 			} else {
 				return JFaceResources.getColorRegistry().get(JFacePreferences.QUALIFIER_COLOR);
 			}
 		}
 
-		private boolean isSupportedByConnection(Object action) {
-			return action instanceof ITriggerAction
-					&& Boolean.TRUE.equals(m_supportedCache.getLabelAttribute((ITriggerAction) action));
+		private boolean isSupported(Object action) {
+			return action instanceof ITriggerAction && Boolean.TRUE.equals(m_supportedActionsCache.get(action));
 		}
 
 		@Override
@@ -143,6 +137,8 @@ public class ActionChooser {
 	private final IConnectionHandle m_connectionHandle;
 
 	private final HashMap<String, ITriggerAction> m_actionsCache = new HashMap<>();
+
+	private Map<String, Boolean> m_supportedActionsCache = new HashMap<>();
 
 	private TableViewer m_viewer;
 
@@ -242,7 +238,9 @@ public class ActionChooser {
 		m_stackContainer.setLayout(m_stackLayout);
 
 		for (ITriggerAction action : m_actionsCache.values()) {
-			// FIXME: Refactor to avoid casting. Most current ITriggerAction implementations are TriggerComponent subclasses, but this relationship could be made more explicit.
+			// FIXME: Refactor to avoid casting. Most current ITriggerAction implementations
+			// are TriggerComponent subclasses, but this relationship could be made more
+			// explicit.
 			if (action instanceof TriggerComponent) {
 				TriggerComponent component = (TriggerComponent) action;
 				FieldHolder holder = component.getFieldHolder();
@@ -267,7 +265,9 @@ public class ActionChooser {
 				FieldRenderer tcr = new FieldRenderer(holder, getUIBuilder());
 				tcr.render();
 
-				// FIXME: This is a workaround to enable custom action UI. Should be moved to an extension point, but not worth the effort until the Trigger framework is rewritten.
+				// FIXME: This is a workaround to enable custom action UI. Should be moved to an
+				// extension point, but not worth the effort until the Trigger framework is
+				// rewritten.
 				if (componentFactory != null) {
 					Composite customComponent = componentFactory.createComponent(stackContainer, action);
 					if (customComponent != null) {
@@ -288,7 +288,7 @@ public class ActionChooser {
 	private void createViewer(Table table) {
 		m_viewer = new TableViewer(table);
 		m_viewer.setContentProvider(new TriggerContentProvider());
-		m_viewer.setLabelProvider(new ActionLabelProvider(m_connectionHandle, m_viewer));
+		m_viewer.setLabelProvider(new ActionLabelProvider());
 		m_viewer.setInput(m_actionsCache);
 		m_viewer.setComparator(new ViewerComparator());
 		m_viewer.refresh();
@@ -297,6 +297,30 @@ public class ActionChooser {
 			m_viewer.setSelection(new StructuredSelection(action));
 			select(action);
 		}
+		BackgroundViewerLoaderJob.loadInTheBackground(monitor -> fetchAvailibilityStatus(monitor), cache -> {
+			m_supportedActionsCache = cache;
+			m_viewer.refresh();
+		}, "Loading action support status.");
+	}
+
+	private Map<String, Boolean> fetchAvailibilityStatus(IProgressMonitor monitor) {
+		final Map<String, Boolean> result = new HashMap<>();
+		for (Entry<String, ITriggerAction> cacheEntry : m_actionsCache.entrySet()) {
+			if (monitor.isCanceled()) {
+				// The framework will terminate the GUI update, so it is fine to return an
+				// incomplete result
+				break;
+			}
+			try {
+				result.put(cacheEntry.getKey(), cacheEntry.getValue().supportsAction(m_connectionHandle));
+			} catch (Exception e) {
+				// This is most probably due to a remote connection
+				RJMXPlugin.getDefault().getLogger().log(Level.INFO,
+						"Exception fetching action support status for " + cacheEntry.getKey(), e);
+			}
+
+		}
+		return result;
 	}
 
 	public void createAndAddActionSelectionChangedListener(final IRefreshable postSelection) {

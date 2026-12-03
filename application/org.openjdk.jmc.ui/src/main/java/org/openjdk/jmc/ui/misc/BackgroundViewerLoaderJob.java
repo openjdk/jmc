@@ -33,35 +33,45 @@
  */
 package org.openjdk.jmc.ui.misc;
 
-import java.util.function.Supplier;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
-import org.eclipse.jface.viewers.Viewer;
 
 /**
  * This is a helper class that will do some for of (potentially expensive or slow) work in a Job And
- * then display the results by setting input on a viewer in the GUI thread once the results are in.
+ * then display the results by invoking a second block
  */
-public class BackgroundViewerLoaderJob {
+public class BackgroundViewerLoaderJob<T> extends Job {
+	private final Function<IProgressMonitor, T> backgroundFetcher;
+	private final Consumer<T> guiUpdater;
 
-	public static void updateInTheBackground(
-		String name, Viewer target, Supplier<?> fetcher, Runnable ... postLoadActions) {
-		Job.createSystem("Loading data for " + name, monitor -> { // $NON-NLS-1$ This is technical and not displayed
-			if (monitor.isCanceled()) {
-				return Status.CANCEL_STATUS;
-			}
-			Object data = fetcher.get();
-			DisplayToolkit.safeAsyncExec(target.getControl(), () -> {
-				target.setInput(data);
-				// Perform any if any actions after
-				for (Runnable action : postLoadActions) {
-					action.run();
-				}
-			});
-			return Status.OK_STATUS;
+	private BackgroundViewerLoaderJob(Function<IProgressMonitor, T> backgroundFetcher, Consumer<T> guiUpdater,
+			String name) {
+		super(name);
+		this.backgroundFetcher = backgroundFetcher;
+		this.guiUpdater = guiUpdater;
+	}
 
-		}).schedule();
+	public static <T> void loadInTheBackground(
+		Function<IProgressMonitor, T> backgroundFetcher, Consumer<T> guiUpdater, String name) {
+		new BackgroundViewerLoaderJob<>(backgroundFetcher, guiUpdater, name).schedule();
+	}
+
+	@Override
+	protected IStatus run(IProgressMonitor monitor) {
+		if (monitor.isCanceled()) {
+			return Status.CANCEL_STATUS;
+		}
+		T data = backgroundFetcher.apply(monitor);
+		if (monitor.isCanceled()) {
+			return Status.CANCEL_STATUS;
+		}
+		DisplayToolkit.safeAsyncExec(() -> guiUpdater.accept(data));
+		return Status.OK_STATUS;
 	}
 
 }

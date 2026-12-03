@@ -431,8 +431,13 @@ public class RJMXConnection implements Closeable, IMBeanHelperService {
 	 */
 	public Collection<IOperation> getOperations(ObjectName mbean) throws Exception {
 		MBeanServerConnection connection = ensureConnected();
+		MBeanInfo mBeanInfo = this.m_cachedInfos.get(mbean);
+		// Only call if cache is not yet populated
+		if(mBeanInfo == null) {
+			connection.getMBeanInfo(mbean);
+		}
 		return MBeanOperationWrapper.createOperations(connection, mbean,
-				connection.getMBeanInfo(mbean).getOperations());
+				mBeanInfo.getOperations());
 	}
 
 	public IMRIService getMRIService() {

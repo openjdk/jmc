@@ -80,8 +80,11 @@ public class TableInformationSectionPart extends MCSectionPart {
 				TableSettings.forState(MementoToolkit.asState(state)));
 		ColumnMenusFactory.addDefaultMenus(columnManager, MCContextMenuManager.create(table));
 
-		BackgroundViewerLoaderJob.updateInTheBackground("System Info", viewer, //$NON-NLS-1$ technical and not displayed
-				() -> ServerInformationModelBuilder.build(connection), () -> columnManager.packColumns());
+		BackgroundViewerLoaderJob.loadInTheBackground(monitor -> ServerInformationModelBuilder.build(connection),
+				model -> {
+					viewer.setInput(model);
+					columnManager.packColumns();
+				}, "System Info");//$NON-NLS-1$ technical and not displayed
 	}
 
 	public void saveState(IMemento state) {
