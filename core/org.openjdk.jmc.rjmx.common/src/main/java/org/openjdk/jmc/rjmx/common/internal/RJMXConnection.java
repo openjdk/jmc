@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2025, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2018, 2026, Oracle and/or its affiliates. All rights reserved.
  * 
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
@@ -433,11 +433,10 @@ public class RJMXConnection implements Closeable, IMBeanHelperService {
 		MBeanServerConnection connection = ensureConnected();
 		MBeanInfo mBeanInfo = this.m_cachedInfos.get(mbean);
 		// Only call if cache is not yet populated
-		if(mBeanInfo == null) {
+		if (mBeanInfo == null) {
 			connection.getMBeanInfo(mbean);
 		}
-		return MBeanOperationWrapper.createOperations(connection, mbean,
-				mBeanInfo.getOperations());
+		return MBeanOperationWrapper.createOperations(connection, mbean, mBeanInfo.getOperations());
 	}
 
 	public IMRIService getMRIService() {
