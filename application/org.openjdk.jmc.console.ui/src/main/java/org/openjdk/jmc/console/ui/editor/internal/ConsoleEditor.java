@@ -114,7 +114,8 @@ public class ConsoleEditor extends FormEditor {
 					IMBeanHelperService mbeanHelper = connection.getServiceOrThrow(IMBeanHelperService.class);
 					mbeanHelper.getMBeanNames();
 					// Some beans we know will be used
-					preloadCoreMBeans(mbeanHelper, "java.lang:type=OperatingSystem", "com.sun.management:type=DiagnosticCommand", //$NON-NLS-1$ //$NON-NLS-2$
+					preloadCoreMBeans(mbeanHelper, "java.lang:type=OperatingSystem", //$NON-NLS-1$
+							"com.sun.management:type=DiagnosticCommand", //$NON-NLS-1$
 							"java.lang:type=Threading", "java.lang:type=ClassLoading", //$NON-NLS-1$ //$NON-NLS-2$
 							"com.sun.management:type=GarbageCollectionAggregator", //$NON-NLS-1$
 							"JMImplementation:type=MBeanServerDelegate", "java.lang:type=Memory"); //$NON-NLS-1$ //$NON-NLS-2$
@@ -144,10 +145,10 @@ public class ConsoleEditor extends FormEditor {
 			}
 		}
 
-		private void preloadCoreMBeans(IMBeanHelperService mbeanHelper, String ... names) throws Exception{
+		private void preloadCoreMBeans(IMBeanHelperService mbeanHelper, String ... names) throws Exception {
 
 			for (String name : names) {
-						mbeanHelper.getMBeanInfo(new ObjectName(name));	
+				mbeanHelper.getMBeanInfo(new ObjectName(name));
 			}
 		}
 	}
