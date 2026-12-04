@@ -230,9 +230,4 @@ public class JmcJolokiaJmxConnection extends ConnectionDecorator {
 		}
 	}
 
-	@Override
-	public boolean isRegistered(ObjectName name) throws IOException {
-		return this.mbeanInfoCache.containsKey(name) || super.isRegistered(name);
-	}
-
 }

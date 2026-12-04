@@ -35,6 +35,7 @@ package org.openjdk.jmc.console.ui.tabs.memory;
 import java.util.logging.Level;
 
 import javax.management.MBeanServerConnection;
+import javax.management.ObjectName;
 
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
@@ -133,8 +134,10 @@ public class MemoryTab implements IConsolePageStateHandler {
 	private void validateDependencies(IConsolePageContainer page, IConnectionHandle connectionHandle) {
 		IMBeanHelperService connection = connectionHandle.getServiceOrNull(IMBeanHelperService.class);
 		try {
-			if (MemoryPoolModel.findPools(connection).isEmpty()
-					|| GcTableSectionPart.findGcNames(connectionHandle).isEmpty()) {
+			if (!connection.getMBeanNames().stream()
+					.anyMatch(new ObjectName("java.lang:type=GarbageCollector,*")::apply) //$NON-NLS-1$
+					&& !connection.getMBeanNames().stream()
+							.anyMatch(new ObjectName("java.lang:type=MemoryPool,*")::apply)) { //$NON-NLS-1$
 				page.presentError(Messages.ConsoleEditor_PLATFORM_MBEANS_UNAVAILABLE);
 			} else if (!(connectionHandle.getServiceOrNull(IDiagnosticCommandService.class) != null)) {
 				page.presentError(Messages.ConsoleEditor_DIAGNOSTIC_COMMANDS_UNAVAILABLE);
