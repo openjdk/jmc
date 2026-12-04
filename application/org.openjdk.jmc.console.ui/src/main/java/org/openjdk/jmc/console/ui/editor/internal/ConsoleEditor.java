@@ -117,8 +117,8 @@ public class ConsoleEditor extends FormEditor {
 					preloadCoreMBeans(mbeanHelper, "java.lang:type=OperatingSystem", //$NON-NLS-1$
 							"com.sun.management:type=DiagnosticCommand", //$NON-NLS-1$
 							"java.lang:type=Threading", "java.lang:type=ClassLoading", //$NON-NLS-1$ //$NON-NLS-2$
-							"com.sun.management:type=GarbageCollectionAggregator", //$NON-NLS-1$
-							"JMImplementation:type=MBeanServerDelegate", "java.lang:type=Memory"); //$NON-NLS-1$ //$NON-NLS-2$
+							"JMImplementation:type=MBeanServerDelegate", "java.lang:type=Memory", //$NON-NLS-1$ //$NON-NLS-2$
+							"com.sun.management:type=GarbageCollectionAggregator"); //$NON-NLS-1$
 				} catch (Exception e) {
 					ConsolePlugin.getDefault().getLogger().log(Level.FINE, "Exception trying to cache mbeans", e); //$NON-NLS-1$
 				}
