@@ -103,7 +103,8 @@ public class JmcJolokiaJmxConnection extends ConnectionDecorator {
 			final MBeanInfo modifiedMBeanInfo = new MBeanInfo(mBeanInfo.getClassName(), mBeanInfo.getDescription(),
 					mBeanInfo.getAttributes(), mBeanInfo.getConstructors(), modifiedOperations,
 					mBeanInfo.getNotifications());
-			mBeanInfo = modifiedMBeanInfo;
+			this.mbeanInfoCache.put(name, modifiedMBeanInfo);
+			return modifiedMBeanInfo;
 		}
 		this.mbeanInfoCache.put(name, mBeanInfo);
 		return mBeanInfo;
