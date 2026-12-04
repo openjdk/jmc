@@ -76,6 +76,7 @@ import org.openjdk.jmc.rjmx.ui.internal.TreeNodeFilter;
 import org.openjdk.jmc.ui.common.tree.ITreeNode;
 import org.openjdk.jmc.ui.common.util.AdapterUtil;
 import org.openjdk.jmc.ui.handlers.MCContextMenuManager;
+import org.openjdk.jmc.ui.misc.BackgroundViewerLoaderJob;
 import org.openjdk.jmc.ui.misc.DisplayToolkit;
 import org.openjdk.jmc.ui.misc.IRefreshable;
 import org.openjdk.jmc.ui.misc.MCLayoutFactory;
@@ -119,8 +120,10 @@ public class MBeanTreeSectionPart extends MCSectionPart implements IMBeanPropert
 				.setLayoutData(MCLayoutFactory.createFormPageLayoutData(SWT.DEFAULT, SWT.DEFAULT, true, true));
 		TreeNodeFilter.install(viewer, filterText, false);
 
-		ITreeNode[] nodes = buildTreeModel();
-		viewer.setInput(nodes);
+		BackgroundViewerLoaderJob.loadInTheBackground(monitor -> buildTreeModel(), nodes -> {
+			viewer.setInput(nodes);
+			selectDefaultBean();
+		}, "Loading MBean tree"); //$NON-NLS-1$
 		getMCToolBarManager().add(new AddMBeanAction(mbeanServer, guid));
 		getMCToolBarManager().add(refreshAction);
 		mbeanService.addMBeanServerChangeListener(refreshAction);

@@ -60,11 +60,11 @@ public class NotificationsModel {
 	final private Consumer<? super NotificationsModel> m_observer;
 	private boolean m_enabled;
 
-	public NotificationsModel(ObjectName objectName, MBeanServerConnection mbeanServer,
+	public NotificationsModel(ObjectName objectName, MBeanServerConnection mbeanServer, MBeanInfo info,
 			Consumer<? super NotificationsModel> observer) throws Exception {
 		m_objectName = objectName;
 		m_observer = observer;
-		m_info = mbeanServer.getMBeanInfo(objectName);
+		m_info = info;
 		m_mbeanServer = mbeanServer;
 		m_notificationListener = new NotificationListener() {
 			@Override
