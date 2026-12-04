@@ -239,9 +239,7 @@ public class ActionChooser {
 		m_stackContainer.setLayout(m_stackLayout);
 
 		for (ITriggerAction action : m_actionsCache.values()) {
-			// FIXME: Refactor to avoid casting. Most current ITriggerAction implementations
-			// are TriggerComponent subclasses, but this relationship could be made more
-			// explicit.
+			// FIXME: Refactor to avoid casting. Most current ITriggerAction implementations are TriggerComponent subclasses, but this relationship could be made more explicit.
 			if (action instanceof TriggerComponent) {
 				TriggerComponent component = (TriggerComponent) action;
 				FieldHolder holder = component.getFieldHolder();
@@ -266,9 +264,7 @@ public class ActionChooser {
 				FieldRenderer tcr = new FieldRenderer(holder, getUIBuilder());
 				tcr.render();
 
-				// FIXME: This is a workaround to enable custom action UI. Should be moved to an
-				// extension point, but not worth the effort until the Trigger framework is
-				// rewritten.
+				// FIXME: This is a workaround to enable custom action UI. Should be moved to an extension point, but not worth the effort until the Trigger framework is rewritten.
 				if (componentFactory != null) {
 					Composite customComponent = componentFactory.createComponent(stackContainer, action);
 					if (customComponent != null) {

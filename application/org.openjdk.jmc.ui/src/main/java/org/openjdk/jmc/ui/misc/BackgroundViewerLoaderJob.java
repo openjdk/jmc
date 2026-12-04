@@ -42,8 +42,8 @@ import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
 
 /**
- * This is a helper class that will do some for of (potentially expensive or slow) work in a Job And
- * then display the results by invoking a second block
+ * This is a helper class that will do some form of (potentially expensive or slow) work in a Job
+ * And then display the results by invoking a second block
  */
 public class BackgroundViewerLoaderJob<T> extends Job {
 	private final Function<IProgressMonitor, T> backgroundFetcher;

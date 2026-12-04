@@ -136,7 +136,7 @@ public class MemoryTab implements IConsolePageStateHandler {
 		try {
 			if (!connection.getMBeanNames().stream()
 					.anyMatch(new ObjectName("java.lang:type=GarbageCollector,*")::apply) //$NON-NLS-1$
-					&& !connection.getMBeanNames().stream()
+					|| !connection.getMBeanNames().stream()
 							.anyMatch(new ObjectName("java.lang:type=MemoryPool,*")::apply)) { //$NON-NLS-1$
 				page.presentError(Messages.ConsoleEditor_PLATFORM_MBEANS_UNAVAILABLE);
 			} else if (!(connectionHandle.getServiceOrNull(IDiagnosticCommandService.class) != null)) {

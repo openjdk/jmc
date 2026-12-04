@@ -116,7 +116,7 @@ class GcTableSectionPart extends MCSectionPart {
 		}
 	}
 
-	static private List<ObjectName> findGcNames(IConnectionHandle connectionHandle) {
+	private static List<ObjectName> findGcNames(IConnectionHandle connectionHandle) {
 		List<ObjectName> gcNames = new ArrayList<>();
 		try {
 			IMBeanHelperService h = connectionHandle.getServiceOrThrow(IMBeanHelperService.class);
