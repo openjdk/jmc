@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.logging.Level;
 
 import javax.management.MBeanServerConnection;
+import javax.management.ObjectName;
 
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -112,8 +113,11 @@ public class ConsoleEditor extends FormEditor {
 					// If the information is already cached the main thread should return quickly
 					IMBeanHelperService mbeanHelper = connection.getServiceOrThrow(IMBeanHelperService.class);
 					mbeanHelper.getMBeanNames();
-					mbeanHelper.getMBeanInfos();
-
+					// Some beans we know will be used
+					preloadCoreMBeans(mbeanHelper, "java.lang:type=OperatingSystem", "com.sun.management:type=DiagnosticCommand", //$NON-NLS-1$ //$NON-NLS-2$
+							"java.lang:type=Threading", "java.lang:type=ClassLoading", //$NON-NLS-1$ //$NON-NLS-2$
+							"com.sun.management:type=GarbageCollectionAggregator", //$NON-NLS-1$
+							"JMImplementation:type=MBeanServerDelegate", "java.lang:type=Memory"); //$NON-NLS-1$ //$NON-NLS-2$
 				} catch (Exception e) {
 					ConsolePlugin.getDefault().getLogger().log(Level.FINE, "Exception trying to cache mbeans", e); //$NON-NLS-1$
 				}
@@ -140,6 +144,12 @@ public class ConsoleEditor extends FormEditor {
 			}
 		}
 
+		private void preloadCoreMBeans(IMBeanHelperService mbeanHelper, String ... names) throws Exception{
+
+			for (String name : names) {
+						mbeanHelper.getMBeanInfo(new ObjectName(name));	
+			}
+		}
 	}
 
 	private void onConnectionChange(IConnectionHandle connection) {
