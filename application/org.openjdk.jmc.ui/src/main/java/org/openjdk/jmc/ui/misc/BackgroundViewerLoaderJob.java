@@ -59,9 +59,12 @@ public class BackgroundViewerLoaderJob<T> extends Job {
 	}
 
 	/**
-	 * @param backgroundFetcher potentially slow operatoins that will run on a background thread. The monitor parameter can be used to check for cancellation.
-	 * If you e.g. run a loop, you should terminate early if `monitor.isCanceled()` 
-	 * @param guiUpdater perform GUI refresh on the results of the job
+	 * @param backgroundFetcher
+	 *            potentially slow operations that will run on a background thread. The monitor
+	 *            parameter can be used to check for cancellation. If you e.g. run a loop, you
+	 *            should terminate early if `monitor.isCanceled()`
+	 * @param guiUpdater
+	 *            perform GUI refresh on the results of the job
 	 */
 	public static <T> void loadInTheBackground(
 		Function<IProgressMonitor, T> backgroundFetcher, Consumer<T> guiUpdater, String name) {
