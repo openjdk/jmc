@@ -304,9 +304,8 @@ public class ActionChooser {
 		final Map<String, Boolean> result = new HashMap<>();
 		for (Entry<String, ITriggerAction> cacheEntry : m_actionsCache.entrySet()) {
 			if (monitor.isCanceled()) {
-				// The framework will terminate the GUI update, so it is fine to return an
-				// incomplete result
-				break;
+				// The framework will terminate the GUI update, so return value is not important
+				return null;
 			}
 			try {
 				result.put(cacheEntry.getKey(), cacheEntry.getValue().supportsAction(m_connectionHandle));

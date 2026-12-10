@@ -35,11 +35,13 @@ package org.openjdk.jmc.ui.misc;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.logging.Level;
 
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 import org.eclipse.core.runtime.jobs.Job;
+import org.openjdk.jmc.ui.UIPlugin;
 
 /**
  * This is a helper class that will do some form of (potentially expensive or slow) work in a Job
@@ -56,6 +58,11 @@ public class BackgroundViewerLoaderJob<T> extends Job {
 		this.guiUpdater = guiUpdater;
 	}
 
+	/**
+	 * @param backgroundFetcher potentially slow operatoins that will run on a background thread. The monitor parameter can be used to check for cancellation.
+	 * If you e.g. run a loop, you should terminate early if `monitor.isCanceled()` 
+	 * @param guiUpdater perform GUI refresh on the results of the job
+	 */
 	public static <T> void loadInTheBackground(
 		Function<IProgressMonitor, T> backgroundFetcher, Consumer<T> guiUpdater, String name) {
 		new BackgroundViewerLoaderJob<>(backgroundFetcher, guiUpdater, name).schedule();
@@ -66,12 +73,23 @@ public class BackgroundViewerLoaderJob<T> extends Job {
 		if (monitor.isCanceled()) {
 			return Status.CANCEL_STATUS;
 		}
-		T data = backgroundFetcher.apply(monitor);
-		if (monitor.isCanceled()) {
+		try {
+			T data = backgroundFetcher.apply(monitor);
+			if (monitor.isCanceled()) {
+				return Status.CANCEL_STATUS;
+			}
+			DisplayToolkit.safeAsyncExec(() -> {
+				try {
+					guiUpdater.accept(data);
+				} catch (Exception e) {
+					UIPlugin.getDefault().getLogger().log(Level.INFO, "Exception updating view", e); //$NON-NLS-1$
+				}
+			});
+			return Status.OK_STATUS;
+		} catch (Exception e) {
+			UIPlugin.getDefault().getLogger().log(Level.INFO, "Exception fetching data in the background", e); //$NON-NLS-1$
 			return Status.CANCEL_STATUS;
 		}
-		DisplayToolkit.safeAsyncExec(() -> guiUpdater.accept(data));
-		return Status.OK_STATUS;
 	}
 
 }
