@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2025, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2018, 2026, Oracle and/or its affiliates. All rights reserved.
  * 
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
@@ -168,6 +168,9 @@ public final class MBeanMRIMetadataDB implements IMRIService, IMBeanServerChange
 
 	private MBeanInfo lookupMBeanInfo(ObjectName mbean) {
 		try {
+			if (!mbeanService.getMBeanNames().contains(mbean)) {
+				return null;
+			}
 			return mbeanService.getMBeanInfo(mbean);
 		} catch (InstanceNotFoundException e) {
 			LOGGER.log(Level.INFO, "MBean " + mbean + " does not exist on the server"); //$NON-NLS-1$ //$NON-NLS-2$

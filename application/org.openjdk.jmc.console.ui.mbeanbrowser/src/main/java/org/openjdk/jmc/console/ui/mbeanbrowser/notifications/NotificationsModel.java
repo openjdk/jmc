@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2025, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2018, 2026, Oracle and/or its affiliates. All rights reserved.
  * 
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
@@ -60,11 +60,11 @@ public class NotificationsModel {
 	final private Consumer<? super NotificationsModel> m_observer;
 	private boolean m_enabled;
 
-	public NotificationsModel(ObjectName objectName, MBeanServerConnection mbeanServer,
+	public NotificationsModel(ObjectName objectName, MBeanServerConnection mbeanServer, MBeanInfo info,
 			Consumer<? super NotificationsModel> observer) throws Exception {
 		m_objectName = objectName;
 		m_observer = observer;
-		m_info = mbeanServer.getMBeanInfo(objectName);
+		m_info = info;
 		m_mbeanServer = mbeanServer;
 		m_notificationListener = new NotificationListener() {
 			@Override

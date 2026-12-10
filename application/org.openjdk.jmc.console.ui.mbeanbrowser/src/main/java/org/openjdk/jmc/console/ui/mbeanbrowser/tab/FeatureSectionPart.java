@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2025, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2018, 2026, Oracle and/or its affiliates. All rights reserved.
  * 
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
@@ -215,8 +215,9 @@ public class FeatureSectionPart extends MCSectionPart {
 
 	private NotificationsModel getOrCreateNotificationsModel(ObjectName mbean) throws Exception {
 		NotificationsModel model = m_notificationModels.get(mbean);
+		MBeanInfo mbeanInfo = ch.getServiceOrThrow(IMBeanHelperService.class).getMBeanInfo(mbean);
 		if (model == null) {
-			model = new NotificationsModel(mbean, ch.getServiceOrThrow(MBeanServerConnection.class),
+			model = new NotificationsModel(mbean, ch.getServiceOrThrow(MBeanServerConnection.class), mbeanInfo,
 					this::modelUpdated);
 			m_notificationModels.put(mbean, model);
 		}
