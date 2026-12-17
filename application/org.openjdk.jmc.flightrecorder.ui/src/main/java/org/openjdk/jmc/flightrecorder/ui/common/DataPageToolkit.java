@@ -1033,8 +1033,8 @@ public class DataPageToolkit {
 		return ItemFilters.equals(attribute, value);
 	}
 
-	public static void addRenameAction(Form form, IPageContainer editor) {
-		form.getMenuManager().add(new Action(Messages.PAGE_RENAME_MENU_ACTION) {
+	public static IAction createRenameAction(Form form, IPageContainer editor) {
+		return new Action(Messages.PAGE_RENAME_MENU_ACTION) {
 			@Override
 			public void run() {
 				InputDialog dialog = new InputDialog(form.getShell(), Messages.PAGE_RENAME_DIALOG_TITLE,
@@ -1044,11 +1044,11 @@ public class DataPageToolkit {
 					editor.currentPageRefresh();
 				}
 			}
-		});
+		};
 	}
 
-	public static void addIconChangeAction(Form form, IPageContainer editor, Consumer<Image> newIconConsumer) {
-		form.getMenuManager().add(new Action(Messages.PAGE_CHANGE_ICON_MENU_ACTION) {
+	public static IAction createIconChangeAction(Form form, IPageContainer editor, Consumer<Image> newIconConsumer) {
+		return new Action(Messages.PAGE_CHANGE_ICON_MENU_ACTION) {
 			@Override
 			public void run() {
 				WizardDialog dialog = new WizardDialog(form.getShell(),
@@ -1056,7 +1056,7 @@ public class DataPageToolkit {
 				dialog.open();
 				editor.currentPageRefresh();
 			}
-		});
+		};
 	}
 
 	private static class IconChangeWizard extends Wizard {
