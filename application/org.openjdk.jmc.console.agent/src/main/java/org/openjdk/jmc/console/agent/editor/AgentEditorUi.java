@@ -1,6 +1,6 @@
 /*
- * Copyright (c) 2020, 2025, Oracle and/or its affiliates. All rights reserved.
- * Copyright (c) 2020, 2025, Red Hat Inc. All rights reserved.
+ * Copyright (c) 2020, 2026, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2020, 2026, Red Hat Inc. All rights reserved.
  *
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
@@ -159,6 +159,7 @@ public class AgentEditorUi {
 		PresetSelectorWizardPage presetSelector = new PresetSelectorWizardPage();
 		if (new OnePageWizardDialog(Display.getCurrent().getActiveShell(), presetSelector).open() != Window.OK) {
 			Stream.of(actions).forEach((action) -> action.setEnabled(true));
+			return;
 		}
 
 		try {
@@ -221,6 +222,7 @@ public class AgentEditorUi {
 
 		public PresetSelectorWizardPage() {
 			super(Messages.PresetSelectorWizardPage_PAGE_NAME);
+			setPageComplete(false);
 		}
 
 		@Override
@@ -271,8 +273,10 @@ public class AgentEditorUi {
 				}
 			};
 			tableInspector.setContentProvider(new PresetTableContentProvider());
-			tableInspector.getViewer().addSelectionChangedListener(
-					e -> selectedPreset = (IPreset) e.getStructuredSelection().getFirstElement());
+			tableInspector.getViewer().addSelectionChangedListener(e -> {
+				selectedPreset = (IPreset) e.getStructuredSelection().getFirstElement();
+				setPageComplete(selectedPreset != null);
+			});
 			tableInspector.setInput(presetRepository);
 
 			return container;
