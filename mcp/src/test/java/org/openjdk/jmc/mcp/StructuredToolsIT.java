@@ -215,8 +215,8 @@ class StructuredToolsIT {
 					new JsonObject().put("childResultSet", "selected").put("parentEventType", TICK_TYPE)
 							.put("matchAttributes", "run").put("childColumns", "vehicle,run")
 							.put("parentColumns", "tick,run"));
-			assertEquals(3L, joined.getLong("matchedChildren"));
-			assertEquals(0L, joined.getLong("unmatchedChildren"));
+			assertEquals(3L, joined.getLong("matchedChildren"), joined.toString());
+			assertEquals(0L, joined.getLong("unmatchedChildren"), joined.toString());
 			JsonObject parent = joined.getJsonArray("rows").getJsonObject(0).getJsonObject("parents")
 					.getJsonObject(TICK_TYPE);
 			assertEquals(TICK_TYPE, parent.getString("eventType"));
