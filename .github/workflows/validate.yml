@@ -1,6 +1,6 @@
 #
 # Copyright (c) 2019, 2026, Oracle and/or its affiliates. All rights reserved.
-# Copyright (c) 2019, 2024, Datadog, Inc. All rights reserved.
+# Copyright (c) 2019, 2026, Datadog, Inc. All rights reserved.
 # Copyright (c) 2022, 2026 SAP SE. All rights reserved.
 #
 # DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
@@ -104,3 +104,12 @@ jobs:
       run: ./scripts/runapptests.sh
     - name: Build & test agent
       run: ./scripts/runagenttests.sh
+    - name: Set up Java 25
+      uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: '25'
+        java-package: jdk
+        mvn-toolchain-id: 'JavaSE-25'
+    - name: Build & test MCP server
+      run: ./scripts/runmcptests.sh

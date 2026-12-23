@@ -29,6 +29,7 @@ For `mcp/`, `mvn package -Dnative` builds the GraalVM native image; see `mcp/REA
 - `scripts/runcoretests.sh` - Run core library tests
 - `scripts/runapptests.sh` - Run application tests
 - `scripts/runagenttests.sh` - Run agent tests
+- `scripts/runmcptests.sh` - Run MCP server tests
 - `scripts/startp2.sh` - Start local P2 repository for application build
 
 ### Eclipse Platform Profiles
