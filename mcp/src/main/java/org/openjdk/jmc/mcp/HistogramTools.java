@@ -349,7 +349,12 @@ public class HistogramTools {
 		int lower = (int) position;
 		int upper = Math.min(lower + 1, size - 1);
 		return lower == upper || position == lower ? sorted[lower]
-				: sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
+				: interpolate(sorted[lower], sorted[upper], position - lower);
+	}
+
+	private static double interpolate(double lower, double upper, double fraction) {
+		double span = upper - lower;
+		return Double.isFinite(span) ? lower + span * fraction : lower * (1 - fraction) + upper * fraction;
 	}
 
 	private static int firstAtOrAbove(double[] sorted, int size, double value) {
@@ -394,6 +399,10 @@ public class HistogramTools {
 		double edge;
 		do {
 			edge = edge(mantissa, exponent);
+			if (!Double.isFinite(edge)) {
+				edges.add(Double.MAX_VALUE);
+				break;
+			}
 			edges.add(edge);
 			if (++mantissa == MANTISSAS.length) {
 				mantissa = 0;
@@ -422,9 +431,11 @@ public class HistogramTools {
 			return new double[] {min, max};
 		}
 		double[] edges = new double[count + 1];
-		double width = (max - min) / count;
-		for (int i = 0; i < count; i++) {
-			edges[i] = min + width * i;
+		double span = max - min;
+		double width = span / count;
+		edges[0] = min;
+		for (int i = 1; i < count; i++) {
+			edges[i] = Double.isFinite(span) ? min + width * i : interpolate(min, max, (double) i / count);
 		}
 		edges[count] = max;
 		return edges;
@@ -455,11 +466,12 @@ public class HistogramTools {
 	}
 
 	private static double output(double value) {
-		return new BigDecimal(value).round(OUTPUT_PRECISION).doubleValue();
+		double rounded = new BigDecimal(value).round(OUTPUT_PRECISION).doubleValue();
+		return Double.isFinite(rounded) ? rounded : value;
 	}
 
 	private static boolean below(double value, double edge) {
-		return value < edge - Math.abs(edge) * EDGE_TOLERANCE;
+		return Double.isInfinite(edge) ? edge > 0 : value < edge - Math.abs(edge) * EDGE_TOLERANCE;
 	}
 
 	/**

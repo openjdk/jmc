@@ -60,6 +60,7 @@ import org.openjdk.jmc.flightrecorder.JfrAttributes;
 class HistogramToolsTest {
 	private static final String TYPE = "test.Work";
 	private static final IAttribute<Long> SIZE = Attribute.attr("size", "Size", UnitLookup.RAW_LONG);
+	private static final IAttribute<Number> METRIC = Attribute.attr("metric", "Metric", UnitLookup.RAW_NUMBER);
 	private static final IAttribute<IQuantity> ALLOCATED = Attribute.attr("allocated", "Allocated", UnitLookup.MEMORY);
 	private static final IAttribute<String> LABEL = Attribute.attr("label", "Label", UnitLookup.PLAIN_TEXT);
 
@@ -128,6 +129,37 @@ class HistogramToolsTest {
 		Map<String, Object> result = histogram(items, "size", "linear", 5, null);
 		assertEquals("", result.get("unit"));
 		assertBuckets(result, new double[] {0, 2, 4, 6, 8, 10}, new long[] {2, 2, 2, 2, 3});
+	}
+
+	@Test
+	void linearBucketsKeepExactIntegerEdgesAcrossZero() throws Exception {
+		List<Map<String, Object>> asymmetricRows = new ArrayList<>();
+		for (long i = -55; i <= 45; i++) {
+			asymmetricRows.add(Map.of("size", i));
+		}
+		Map<String, Object> asymmetric = histogram(TestItems.collection(TYPE, List.of(SIZE), asymmetricRows), "size",
+				"linear", 20, null);
+		List<Map<String, Object>> asymmetricBuckets = buckets(asymmetric);
+		assertEquals(20, asymmetricBuckets.size());
+		// Bucket 10 is [-5, 0) (5 integers: -5..-1) and bucket 11 is [0, 5) (5 integers: 0..4).
+		assertEquals(-5.0, asymmetricBuckets.get(10).get("from"));
+		assertEquals(0.0, asymmetricBuckets.get(10).get("to"));
+		assertEquals(5L, asymmetricBuckets.get(10).get("count"));
+		assertEquals(0.0, asymmetricBuckets.get(11).get("from"));
+		assertEquals(5.0, asymmetricBuckets.get(11).get("to"));
+		assertEquals(5L, asymmetricBuckets.get(11).get("count"));
+
+		List<Map<String, Object>> symmetricRows = new ArrayList<>();
+		for (long i = -50; i <= 50; i++) {
+			symmetricRows.add(Map.of("size", i));
+		}
+		Map<String, Object> symmetric = histogram(TestItems.collection(TYPE, List.of(SIZE), symmetricRows), "size",
+				"linear", 20, null);
+		List<Map<String, Object>> symmetricBuckets = buckets(symmetric);
+		for (int i = 0; i < 20; i++) {
+			assertEquals(-50.0 + 5.0 * i, symmetricBuckets.get(i).get("from"));
+			assertEquals(-50.0 + 5.0 * (i + 1), symmetricBuckets.get(i).get("to"));
+		}
 	}
 
 	@Test
@@ -274,6 +306,51 @@ class HistogramToolsTest {
 	}
 
 	@Test
+	void extremeFiniteValuesDoNotOverflowLogEdgesOrOutput() throws Exception {
+		Map<String, Object> atPowerOfTen = histogram(metrics(1e308), "metric", "log", null, null);
+		assertFalse(atPowerOfTen.containsKey("error"), atPowerOfTen.toString());
+		assertBuckets(atPowerOfTen, new double[] {1e308, Double.MAX_VALUE}, new long[] {1});
+
+		Map<String, Object> atMax = histogram(metrics(Double.MAX_VALUE), "metric", "log", null, null);
+		assertFalse(atMax.containsKey("error"), atMax.toString());
+		assertEquals(Double.MAX_VALUE, atMax.get("min"));
+		assertEquals(Double.MAX_VALUE, atMax.get("max"));
+		assertBuckets(atMax, new double[] {1e308, Double.MAX_VALUE}, new long[] {1});
+
+		Map<String, Object> spanningTopEdge = histogram(metrics(5e307, 1e308, Double.MAX_VALUE), "metric", "log", null,
+				null);
+		assertFalse(spanningTopEdge.containsKey("error"), spanningTopEdge.toString());
+		assertBuckets(spanningTopEdge, new double[] {5e307, 1e308, Double.MAX_VALUE}, new long[] {1, 2});
+	}
+
+	@Test
+	void extremeOppositeSignValuesDoNotOverflowLinearBucketsOrPercentiles() throws Exception {
+		IItemCollection items = metrics(-Double.MAX_VALUE, Double.MAX_VALUE);
+		Map<String, Object> singleBucket = histogram(items, "metric", "linear", 1, null);
+		assertFalse(singleBucket.containsKey("error"), singleBucket.toString());
+		assertEquals(-Double.MAX_VALUE, singleBucket.get("min"));
+		assertEquals(Double.MAX_VALUE, singleBucket.get("max"));
+		assertEquals(0.0, (double) list(singleBucket.get("percentiles")).get(0).get("value"), 1e-9);
+		assertBuckets(singleBucket, new double[] {-Double.MAX_VALUE, Double.MAX_VALUE}, new long[] {2});
+
+		Map<String, Object> threeBuckets = histogram(items, "metric", "linear", 3, null);
+		assertFalse(threeBuckets.containsKey("error"), threeBuckets.toString());
+		List<Map<String, Object>> buckets = buckets(threeBuckets);
+		assertEquals(3, buckets.size());
+		long total = 0;
+		double previous = Double.NEGATIVE_INFINITY;
+		for (Map<String, Object> bucket : buckets) {
+			double from = (double) bucket.get("from");
+			double to = (double) bucket.get("to");
+			assertTrue(Double.isFinite(from) && Double.isFinite(to), bucket.toString());
+			assertTrue(from >= previous && from < to, bucket.toString());
+			previous = to;
+			total += (long) bucket.get("count");
+		}
+		assertEquals(2L, total);
+	}
+
+	@Test
 	void durationHistogramsReportTheRecordingThreshold() throws Exception {
 		Path file = directory.resolve("work.jfr");
 		try (jdk.jfr.Recording recording = new jdk.jfr.Recording()) {
@@ -303,6 +380,14 @@ class HistogramToolsTest {
 			rows.add(Map.of("duration", value));
 		}
 		return TestItems.collection(TYPE, List.of(JfrAttributes.DURATION), rows);
+	}
+
+	private static IItemCollection metrics(double ... values) {
+		List<Map<String, Object>> rows = new ArrayList<>();
+		for (double value : values) {
+			rows.add(Map.of("metric", value));
+		}
+		return TestItems.collection(TYPE, List.of(METRIC), rows);
 	}
 
 	private static Map<String, Object> histogram(
