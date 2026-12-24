@@ -199,8 +199,9 @@ public class AnalysisTools {
 					row.get("inclusiveWeightExactValue"), formatStackPercent(row.get("inclusivePercent"))));
 			@SuppressWarnings("unchecked")
 			List<String> chain = (List<String>) row.get("callChain");
-			for (String caller : chain.subList(Math.max(0, chain.size() - 5), chain.size())) {
-				sb.append("    <- ").append(caller).append("\n");
+			int stop = Math.max(0, chain.size() - 5);
+			for (int i = chain.size() - 1; i >= stop; i--) {
+				sb.append("    <- ").append(chain.get(i)).append("\n");
 			}
 		}
 		if (rows.isEmpty()) {

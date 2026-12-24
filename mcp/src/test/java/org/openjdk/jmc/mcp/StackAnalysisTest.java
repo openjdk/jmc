@@ -426,6 +426,27 @@ class StackAnalysisTest {
 		assertTrue(text.contains("Selected events: 2"), text);
 	}
 
+	@Test
+	void textStackTracePrintsClosestCallersFromImmediateCallerOutward() throws Exception {
+		IItemCollection items = TestItems.collection(TYPE, List.of(JfrAttributes.EVENT_STACKTRACE),
+				List.of(Map.of("stackTrace", TestItems.stack("example.App.hotLeaf", "example.App.f5", "example.App.f4",
+						"example.App.f3", "example.App.f2", "example.App.f1", "example.App.main"))));
+		tools.recordings = TestItems.service(TestItems.recording(items));
+
+		Map<String, Object> structured = analyze(null, null, null, null, "count");
+		assertEquals(
+				List.of("example.App.main()", "example.App.f1()", "example.App.f2()", "example.App.f3()",
+						"example.App.f4()", "example.App.f5()"),
+				node(structured, "example.App.hotLeaf()").get("callChain"));
+
+		String text = tools.getStackTrace(TYPE, "count", null, null, 1, null, null, null, null, null);
+		String expected = String.join("\n", "    <- example.App.f5()", "    <- example.App.f4()",
+				"    <- example.App.f3()", "    <- example.App.f2()", "    <- example.App.f1()") + "\n";
+		assertTrue(text.contains("example.App.hotLeaf();"), text);
+		assertTrue(text.contains(expected), text);
+		assertFalse(text.contains("    <- example.App.main()"), text);
+	}
+
 	private Map<String, Object> analyze(String source, String thread, String frame, String denominator, String weight) {
 		return tools.getStackStatistics(TYPE, weight, null, null, 50, source, thread, frame, denominator, null);
 	}
