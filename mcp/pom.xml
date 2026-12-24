@@ -55,18 +55,15 @@
 			uses, so that this module is formatted identically to the other modules. -->
 		<maven.checkstyle.version>3.3.0</maven.checkstyle.version>
 		<spotless.version>2.34.0</spotless.version>
-		<compiler-plugin.version>3.15.0</compiler-plugin.version>
+		<compiler-plugin.version>3.16.0</compiler-plugin.version>
 		<maven.compiler.release>25</maven.compiler.release>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
 		<quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
-		<quarkus.platform.version>3.38.0</quarkus.platform.version>
-		<!-- 2.0.0 is still in beta, so tracking the latest stable line. -->
-		<quarkus-mcp-server.version>1.13.1</quarkus-mcp-server.version>
-		<surefire-plugin.version>3.5.6</surefire-plugin.version>
-		<!-- Set to the built binary to enable NativeImageSanityIT, which is skipped otherwise. -->
-		<native.image.path></native.image.path>
+		<quarkus.platform.version>3.40.1.2</quarkus.platform.version>
+		<quarkus-mcp-server.version>2.0.4</quarkus-mcp-server.version>
+		<surefire-plugin.version>3.6.1</surefire-plugin.version>
 	</properties>
 
 	<dependencyManagement>
@@ -124,12 +121,27 @@
 
 		<dependency>
 			<groupId>io.quarkus</groupId>
-			<artifactId>quarkus-junit5</artifactId>
+			<artifactId>quarkus-junit</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- Every JMC core jar carries the same license files at its root, which the uber-jar
+				drops (see quarkus.package.jar.user-configured-ignored-entries) and ships once here. -->
+			<resource>
+				<directory>${project.basedir}/../core/license</directory>
+				<targetPath>META-INF/licenses/jmc-core</targetPath>
+				<includes>
+					<include>LICENSE.txt</include>
+					<include>THIRD_PARTY_LICENSES.txt</include>
+				</includes>
+			</resource>
+		</resources>
 		<plugins>
 			<plugin>
 				<groupId>${quarkus.platform.group-id}</groupId>
@@ -176,8 +188,9 @@
 					</execution>
 				</executions>
 				<configuration>
+					<!-- native.image.path is not listed here: Failsafe forwards -Dnative.image.path
+						from the command line to the tests, which skip the native checks without it. -->
 					<systemPropertyVariables>
-						<native.image.path>${native.image.path}</native.image.path>
 						<java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
 					</systemPropertyVariables>
 				</configuration>
