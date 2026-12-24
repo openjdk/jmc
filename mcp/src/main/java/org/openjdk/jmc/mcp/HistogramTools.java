@@ -120,7 +120,8 @@ public class HistogramTools {
 				throw new IllegalArgumentException("buckets must be at least 1.");
 			}
 			int bucketCount = JfrToolkit.clamp(buckets, 20, MAX_LINEAR_BUCKETS);
-			List<Double> requestedPercentiles = percentiles == null ? DEFAULT_PERCENTILES : List.copyOf(percentiles);
+			List<Double> requestedPercentiles = percentiles == null ? DEFAULT_PERCENTILES
+					: new ArrayList<>(percentiles);
 			for (Double percentile : requestedPercentiles) {
 				if (percentile == null || !Double.isFinite(percentile) || percentile < 0 || percentile > 100) {
 					throw new IllegalArgumentException("Percentiles must be finite numbers from 0 to 100.");

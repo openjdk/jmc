@@ -156,7 +156,7 @@ public class GroupedQueryTools {
 			List<String> values = attributes == null || attributes.isBlank() ? List.of("duration")
 					: EventValues.columns(attributes);
 			List<Double> requestedPercentiles = percentiles == null ? List.of(50.0, 90.0, 95.0, 99.0)
-					: List.copyOf(percentiles);
+					: new ArrayList<>(percentiles);
 			for (Double percentile : requestedPercentiles) {
 				if (percentile == null || !Double.isFinite(percentile) || percentile < 0 || percentile > 100) {
 					throw new IllegalArgumentException("Percentiles must be finite numbers from 0 to 100.");

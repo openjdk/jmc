@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -174,6 +175,8 @@ class GroupedQueryToolsTest {
 				null, "invalid", recordingId), "not numeric");
 		assertError(tools.aggregateGroups("test.Terrain", null, "duration", null, null, List.of(101.0), null, null,
 				null, null, "invalid", recordingId), "Percentiles");
+		assertError(tools.aggregateGroups("test.Terrain", null, "duration", null, null, Arrays.asList(50.0, null), null,
+				null, null, null, "invalid", recordingId), "Percentiles must be finite numbers from 0 to 100.");
 		assertError(tools.queryEvents("test.Terrain", List.of(new Predicate("hpAtStart", "gt", "oops", null)), null,
 				null, null, null, null, null, "invalid", recordingId), "numeric");
 		assertError(

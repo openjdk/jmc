@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.LongStream;
@@ -259,6 +260,8 @@ class HistogramToolsTest {
 		assertError(
 				tools.getHistogram(TYPE, null, null, null, null, null, null, null, null, null, "x", 101.0, null, null),
 				"from 0 to 100");
+		assertError(tools.getHistogram(TYPE, null, null, null, null, null, null, null, null, Arrays.asList(50.0, null),
+				null, null, null, null), "Percentiles must be finite numbers from 0 to 100.");
 	}
 
 	@Test
