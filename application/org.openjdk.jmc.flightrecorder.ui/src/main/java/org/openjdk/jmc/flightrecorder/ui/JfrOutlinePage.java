@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2025, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2018, 2026, Oracle and/or its affiliates. All rights reserved.
  * 
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
@@ -39,7 +39,9 @@ import static org.eclipse.ui.IWorkbenchCommandConstants.EDIT_PASTE;
 import java.util.List;
 
 import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.MessageDialog;
@@ -86,6 +88,10 @@ import org.openjdk.jmc.ui.misc.DisplayToolkit;
 public class JfrOutlinePage extends ContentOutlinePage {
 
 	private static final String HELP_CONTEXT_ID = FlightRecorderUI.PLUGIN_ID + ".JfrOutlinePage"; //$NON-NLS-1$
+	private static final String RENAME_ACTION_ID = FlightRecorderUI.PLUGIN_ID + ".JfrOutlinePage.rename"; //$NON-NLS-1$
+	private static final String CHANGE_ICON_ACTION_ID = FlightRecorderUI.PLUGIN_ID + ".JfrOutlinePage.changeIcon"; //$NON-NLS-1$
+	private static final String SET_TOPICS_ACTION_ID = FlightRecorderUI.PLUGIN_ID + ".JfrOutlinePage.setTopics"; //$NON-NLS-1$
+
 	static final ITreeContentProvider CONTENT_PROVIDER = new ITreeContentProvider() {
 
 		@Override
@@ -306,6 +312,7 @@ public class JfrOutlinePage extends ContentOutlinePage {
 
 		MCContextMenuManager mm = MCContextMenuManager.create(getTreeViewer().getControl());
 		mm.appendToGroup(MCContextMenuManager.GROUP_NEW, createNewPageMenuManager());
+		mm.addMenuListener(this::configurePageEditing);
 		mm.appendToGroup(MCContextMenuManager.GROUP_EDIT,
 				ActionToolkit.action(() -> moveSelectedLeft(true), Messages.JFR_OUTLINE_MOVE_LEFT));
 		mm.appendToGroup(MCContextMenuManager.GROUP_EDIT,
@@ -353,6 +360,37 @@ public class JfrOutlinePage extends ContentOutlinePage {
 		 * The current workaround is to do a refresh asynchronously, but this might not be optimal.
 		 */
 		DisplayToolkit.safeAsyncExec(this::refresh);
+	}
+
+	private void configurePageEditing(IMenuManager manager) {
+		for (String id : List.of(RENAME_ACTION_ID, CHANGE_ICON_ACTION_ID, SET_TOPICS_ACTION_ID)) {
+			IContributionItem item = manager.remove(id);
+			if (item != null) {
+				item.dispose();
+			}
+		}
+
+		DataPageDescriptor descriptor = editor.getCurrentPage();
+		if (descriptor == null || editor.getCurrentPageUI() == null) {
+			return;
+		}
+		IDisplayablePage page = editor.getDisplayablePage(descriptor);
+		if (page instanceof ItemHandlerPage) {
+			ItemHandlerPage customPage = (ItemHandlerPage) page;
+			prependAction(manager, MCContextMenuManager.GROUP_EDIT, SET_TOPICS_ACTION_ID,
+					customPage.getSetTopicsAction());
+			prependAction(manager, MCContextMenuManager.GROUP_EDIT, CHANGE_ICON_ACTION_ID,
+					customPage.getChangeIconAction());
+			prependAction(manager, MCContextMenuManager.GROUP_EDIT, RENAME_ACTION_ID, customPage.getRenameAction());
+		}
+	}
+
+	private void prependAction(IMenuManager manager, String group, String id, IAction action) {
+		if (action != null) {
+			ActionContributionItem item = new ActionContributionItem(action);
+			item.setId(id);
+			manager.prependToGroup(group, item);
+		}
 	}
 
 	private MenuManager createNewPageMenuManager() {

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2025, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2018, 2026, Oracle and/or its affiliates. All rights reserved.
  * 
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
@@ -44,6 +44,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.resource.ImageDescriptor;
@@ -234,10 +235,14 @@ public class ItemHandlerPage extends AbstractDataPage {
 
 			form = DataPageToolkit.createForm(parent, toolkit, pageName, getImageDescriptor().createImage());
 			form.addDisposeListener(e -> DisplayToolkit.dispose(form.getImage()));
-			DataPageToolkit.addRenameAction(form, c);
-			DataPageToolkit.addIconChangeAction(form, c, i -> icon = i);
+			IMenuManager mm = form.getMenuManager();
+			renameAction = DataPageToolkit.createRenameAction(form, c);
+			mm.add(renameAction);
+			changeIconAction = DataPageToolkit.createIconChangeAction(form, c, i -> icon = i);
+			mm.add(changeIconAction);
 			topics = ItemHandlerPage.getTopics(state);
-			form.getMenuManager().add(createSetTopicAction());
+			setTopicsAction = createSetTopicAction();
+			mm.add(setTopicsAction);
 
 			Composite formBody = form.getBody();
 			formBody.setLayout(new GridLayout());
@@ -583,6 +588,9 @@ public class ItemHandlerPage extends AbstractDataPage {
 
 	private Image icon;
 	private Form form;
+	private IAction renameAction;
+	private IAction changeIconAction;
+	private IAction setTopicsAction;
 
 	@Override
 	protected Image getIcon() {
@@ -622,4 +630,15 @@ public class ItemHandlerPage extends AbstractDataPage {
 				editor);
 	}
 
+	public IAction getRenameAction() {
+		return renameAction;
+	}
+
+	public IAction getChangeIconAction() {
+		return changeIconAction;
+	}
+
+	public IAction getSetTopicsAction() {
+		return setTopicsAction;
+	}
 }
