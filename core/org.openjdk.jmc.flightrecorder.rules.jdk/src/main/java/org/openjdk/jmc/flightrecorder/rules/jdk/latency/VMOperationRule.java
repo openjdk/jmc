@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, 2025, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2018, 2026, Oracle and/or its affiliates. All rights reserved.
  *
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
@@ -203,11 +203,10 @@ public class VMOperationRule implements IRule {
 
 		StringBuilder sb = new StringBuilder(
 				newLineSymbol + Messages.getString(Messages.VMOperations_Duration_Operation) + newLineSymbol);
-		if (sortedEventsByDuration.size() >= 5) {
-			for (IItem iItem : sortedEventsByDuration.subList(0, 5)) {
-				sb.append(bulletSymbol + " " + getDuration(iItem).displayUsing(IDisplayable.AUTO) + " "
-						+ getOperation(iItem) + newLineSymbol);
-			}
+		int limit = Math.min(sortedEventsByDuration.size(), 5);
+		for (IItem iItem : sortedEventsByDuration.subList(0, limit)) {
+			sb.append(bulletSymbol + " " + getDuration(iItem).displayUsing(IDisplayable.AUTO) + " "
+					+ getOperation(iItem) + newLineSymbol);
 		}
 		sb.append(newLineSymbol);
 		return sb.toString();
